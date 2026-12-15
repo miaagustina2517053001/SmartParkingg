@@ -1,7 +1,11 @@
 package com.mycompany.smartparkingg;
 
-// KOMPONEN (Composition): objek ini hanya dibuat di dalam constructor Parkiran
-public class ZonaParkir {
+
+import java.io.Serializable;
+
+public class ZonaParkir implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nama;
     private String jenisKendaraan;
     private int kapasitas;

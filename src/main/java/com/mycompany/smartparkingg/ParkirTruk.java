@@ -19,7 +19,6 @@ public class ParkirTruk extends Kendaraan implements DapatDiperiksa {
         return "Truk";
     }
 
-    // Jam pertama Rp10.000, berikutnya Rp6.000/jam, ditambah biaya tonase Rp2.000/ton
     @Override
     public double hitungTarif(int jam) {
         int j = normalisasiJam(jam);

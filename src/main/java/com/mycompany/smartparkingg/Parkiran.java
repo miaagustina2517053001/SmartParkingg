@@ -1,18 +1,25 @@
 package com.mycompany.smartparkingg;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Scanner;
 
-// CLASS INDUK PENGELOLA SISTEM
 public class Parkiran {
+    public static final String FILE_DATA = "data_parkiran.dat";
+
     private String nama;
 
-    // COMPOSITION: zona dibuat (new) di dalam constructor, tidak bisa hidup tanpa Parkiran
     private ZonaParkir zonaA;
     private ZonaParkir zonaB;
     private ZonaParkir zonaC;
 
-    // AGGREGATION: Kendaraan dan Member dibuat di luar, lalu dimasukkan lewat method
     private ArrayList<Kendaraan> daftarKendaraan;
     private HashMap<String, Member> dataMember;
 
@@ -25,7 +32,6 @@ public class Parkiran {
         this.dataMember = new HashMap<>();
     }
 
-    // ===== Composition: info komponen internal =====
     public void bukaParkiran() {
         System.out.println("\n=========== " + nama.toUpperCase() + " ===========");
         System.out.println("Komponen internal (Composition):");
@@ -42,7 +48,6 @@ public class Parkiran {
         return n;
     }
 
-    // ===== Aggregation: kendaraan (ArrayList) =====
     public void tambahKendaraan(Kendaraan k) {
         daftarKendaraan.add(k);
     }
@@ -85,7 +90,6 @@ public class Parkiran {
         }
     }
 
-    // ===== Aggregation: member (HashMap, key = plat nomor) =====
     public void tambahMember(Member m) throws InputTidakValidException {
         if (dataMember.containsKey(m.getPlatNomor())) {
             throw new InputTidakValidException("Plat " + m.getPlatNomor() + " sudah terdaftar sebagai member!");
@@ -93,7 +97,6 @@ public class Parkiran {
         dataMember.put(m.getPlatNomor(), m);
     }
 
-    // Mengembalikan null jika bukan member
     public Member cariMember(String plat) {
         String key = plat.trim().toUpperCase();
         if (dataMember.containsKey(key)) {
@@ -111,6 +114,62 @@ public class Parkiran {
         int no = 1;
         for (String plat : dataMember.keySet()) {
             System.out.printf("%d. %-15s : %s%n", no++, plat, dataMember.get(plat).getNama());
+        }
+    }
+
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream(FILE_DATA);
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
+            mesinPembeku.writeObject(daftarKendaraan);
+            mesinPembeku.writeObject(dataMember);
+            mesinPembeku.close();
+            System.out.println("[FILE] Data disimpan ke " + FILE_DATA + " ("
+                    + daftarKendaraan.size() + " kendaraan, " + dataMember.size() + " member).");
+        } catch (IOException e) {
+            System.out.println("[FILE] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+
+   
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File f = new File(FILE_DATA);
+        if (!f.exists()) {
+            System.out.println("[FILE] File " + FILE_DATA + " belum ada, memakai data awal.");
+            return false;
+        }
+        try {
+            FileInputStream fileMasuk = new FileInputStream(f);
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
+            daftarKendaraan = (ArrayList<Kendaraan>) mesinPembangkit.readObject();
+            dataMember = (HashMap<String, Member>) mesinPembangkit.readObject();
+            mesinPembangkit.close();
+            System.out.println("[FILE] Data dimuat dari " + FILE_DATA + " ("
+                    + daftarKendaraan.size() + " kendaraan, " + dataMember.size() + " member).");
+            return true;
+        } catch (FileNotFoundException e) {
+            System.out.println("[FILE] File tidak ditemukan: " + e.getMessage());
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("[FILE] Gagal memuat data: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public void bacaLogTransaksi() {
+        File f = new File(TransaksiParkir.FILE_LOG);
+        try {
+            Scanner mesinBaca = new Scanner(f);
+            System.out.println("\n=========== LOG TRANSAKSI (" + TransaksiParkir.FILE_LOG + ") ===========");
+            int baris = 0;
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+                baris++;
+            }
+            mesinBaca.close();
+            System.out.println("-------- Total " + baris + " transaksi tercatat --------");
+        } catch (FileNotFoundException e) {
+            System.out.println("[FILE] Belum ada log transaksi (file " + TransaksiParkir.FILE_LOG + " belum dibuat).");
         }
     }
 

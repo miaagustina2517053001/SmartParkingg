@@ -4,13 +4,17 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class SmartParkingg {
-    // Semua data (zona, kendaraan, member) dikelola oleh class Parkiran
+    
     static Parkiran parkiran = new Parkiran("SmartParking Kampus");
     static Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
         try {
-            isiDataAwal();
+            TransaksiParkir.muatCounterDariLog();
+          
+            if (!parkiran.muatDataDariFile()) {
+                isiDataAwal();
+            }
             parkiran.bukaParkiran();
             int pilihan = -1;
             do {
@@ -29,7 +33,13 @@ public class SmartParkingg {
                         case 9: menuCariKendaraan(); break;
                         case 10: menuMember(); break;
                         case 11: parkiran.bukaParkiran(); break;
-                        case 0: System.out.println("Terima kasih telah menggunakan SmartParking!"); break;
+                        case 12: parkiran.simpanDataKeFile(); break;
+                        case 13: parkiran.muatDataDariFile(); break;
+                        case 14: parkiran.bacaLogTransaksi(); break;
+                        case 0:
+                            parkiran.simpanDataKeFile(); // simpan otomatis sebelum keluar
+                            System.out.println("Terima kasih telah menggunakan SmartParking!");
+                            break;
                         default: System.out.println("Menu tidak tersedia!");
                     }
                 } catch (InputMismatchException e) {
@@ -65,11 +75,13 @@ public class SmartParkingg {
         System.out.println("9. Cari Kendaraan berdasarkan Plat (Custom Exception)");
         System.out.println("10. Kelola Member Parkir (Aggregation)");
         System.out.println("11. Info Zona Parkir (Composition)");
-        System.out.println("0. Keluar");
+        System.out.println("12. Simpan Data ke File (Serialization)");
+        System.out.println("13. Muat Data dari File (Deserialization)");
+        System.out.println("14. Lihat Log Transaksi (File Teks)");
+        System.out.println("0. Keluar (data disimpan otomatis)");
         System.out.println("============================================");
     }
 
-    // Objek dibuat DI LUAR class Parkiran, lalu dimasukkan lewat method (Aggregation)
     static void isiDataAwal() {
         try {
             parkiran.tambahKendaraan(new ParkirMobil("B 1234 ABC", "Budi", 3, 4));
@@ -113,7 +125,6 @@ public class SmartParkingg {
         System.out.println("Truk berhasil diparkir.");
     }
 
-    // Pilih nomor valid dari daftar; mengembalikan null jika tidak valid / kosong
     static Kendaraan pilihKendaraan(String pesan) {
         if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
@@ -128,7 +139,6 @@ public class SmartParkingg {
         return parkiran.getKendaraan(no - 1);
     }
 
-    // ASSOCIATION: Kendaraan (objek utama) + Member (entitas pendukung) diteruskan ke TransaksiParkir
     static void transaksiKeluar() throws InputTidakValidException {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan yang keluar : ");
         if (k == null) return;
@@ -137,7 +147,6 @@ public class SmartParkingg {
         transaksi.prosesKeluar(k, m);
     }
 
-    // Demo Method Overloading (Compile-Time Polymorphism)
     static void demoOverloading() {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
         if (k == null) return;
@@ -149,7 +158,6 @@ public class SmartParkingg {
         System.out.printf("hitungTarif(%d, true)       : Rp%,.0f (member)%n", jam, k.hitungTarif(jam, true));
     }
 
-    // Memanggil abstract method infoAreaParkir() milik semua Subclass
     static void tampilkanAreaParkir() {
         if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
@@ -163,7 +171,6 @@ public class SmartParkingg {
         }
     }
 
-    // Memanggil method interface dengan pengecekan instanceof terlebih dahulu
     static void layananTambahan() {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
         if (k == null) return;
@@ -192,7 +199,6 @@ public class SmartParkingg {
         k.tampilkanInfo();
     }
 
-    // Kelola Member: semua operasi didelegasikan ke class Parkiran
     static void menuMember() throws InputTidakValidException {
         System.out.println("\n----------- KELOLA MEMBER PARKIR -----------");
         System.out.println("1. Tambah Member Baru");
@@ -223,7 +229,7 @@ public class SmartParkingg {
         }
     }
 
-    // ===== Helper input =====
+ 
     static int bacaInt(String pesan) {
         System.out.print(pesan);
         String s = input.nextLine().trim();

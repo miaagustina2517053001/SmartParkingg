@@ -1,7 +1,10 @@
 package com.mycompany.smartparkingg;
 
-// ENTITAS PENDUKUNG (Aggregation): mandiri, dibuat di luar Parkiran
-public class Member {
+import java.io.Serializable;
+
+public class Member implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String platNomor;
     private String nama;
 

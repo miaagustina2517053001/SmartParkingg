@@ -3,8 +3,12 @@ package com.mycompany.smartparkingg;
 public class ParkirTruk extends Kendaraan implements DapatDiperiksa {
     private double tonase;
 
-    public ParkirTruk(String platNomor, String pemilik, int lamaParkir, double tonase) {
+    public ParkirTruk(String platNomor, String pemilik, int lamaParkir, double tonase)
+            throws InputTidakValidException {
         super(platNomor, pemilik, lamaParkir);
+        if (tonase <= 0) {
+            throw new InputTidakValidException("Tonase truk harus lebih dari 0!");
+        }
         this.tonase = tonase;
     }
 

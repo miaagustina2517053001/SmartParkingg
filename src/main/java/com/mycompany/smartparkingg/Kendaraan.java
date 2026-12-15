@@ -5,7 +5,17 @@ public abstract class Kendaraan {
     private String pemilik;
     private int lamaParkir; // dalam jam
 
-    public Kendaraan(String platNomor, String pemilik, int lamaParkir) {
+    // 'throws' + 'throw': validasi data saat objek dibuat
+    public Kendaraan(String platNomor, String pemilik, int lamaParkir) throws InputTidakValidException {
+        if (platNomor == null || platNomor.trim().isEmpty()) {
+            throw new InputTidakValidException("Plat nomor tidak boleh kosong!");
+        }
+        if (pemilik == null || pemilik.trim().isEmpty()) {
+            throw new InputTidakValidException("Nama pemilik tidak boleh kosong!");
+        }
+        if (lamaParkir < 1) {
+            throw new InputTidakValidException("Lama parkir minimal 1 jam!");
+        }
         this.platNomor = platNomor;
         this.pemilik = pemilik;
         this.lamaParkir = lamaParkir;
@@ -27,9 +37,9 @@ public abstract class Kendaraan {
     // Method yang di-override oleh setiap subclass
     public abstract String getJenis();
     public abstract double hitungTarif(int jam);
-    public abstract void infoAreaParkir(); 
+    public abstract void infoAreaParkir();
 
-    
+    // 1. Tanpa parameter: pakai lama parkir objek
     public double hitungTarif() {
         return hitungTarif(lamaParkir);
     }

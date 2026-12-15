@@ -3,8 +3,12 @@ package com.mycompany.smartparkingg;
 public class ParkirMobil extends Kendaraan implements DapatDicuci, DapatDiperiksa {
     private int jumlahPintu;
 
-    public ParkirMobil(String platNomor, String pemilik, int lamaParkir, int jumlahPintu) {
+    public ParkirMobil(String platNomor, String pemilik, int lamaParkir, int jumlahPintu)
+            throws InputTidakValidException {
         super(platNomor, pemilik, lamaParkir);
+        if (jumlahPintu < 2 || jumlahPintu > 6) {
+            throw new InputTidakValidException("Jumlah pintu mobil harus 2 - 6!");
+        }
         this.jumlahPintu = jumlahPintu;
     }
 

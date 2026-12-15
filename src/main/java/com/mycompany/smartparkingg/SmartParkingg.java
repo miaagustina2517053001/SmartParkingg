@@ -1,32 +1,53 @@
 package com.mycompany.smartparkingg;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class SmartParkingg {
-    // Array bertipe Superclass (menampung Mobil, Motor, Truk)
-    static Kendaraan[] daftarKendaraan = new Kendaraan[10];
-    static int jumlahKendaraan = 0;
+    // Semua data (zona, kendaraan, member) dikelola oleh class Parkiran
+    static Parkiran parkiran = new Parkiran("SmartParking Kampus");
     static Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
-        isiDataAwal();
-        int pilihan;
-        do {
-            tampilkanMenu();
-            pilihan = bacaInt("Pilih menu : ");
-            switch (pilihan) {
-                case 1: tambahMobil(); break;
-                case 2: tambahMotor(); break;
-                case 3: tambahTruk(); break;
-                case 4: tampilkanSemua(); break;
-                case 5: simulasiKeluar(); break;
-                case 6: demoOverloading(); break;
-                case 7: layananTambahan(); break;
-                case 8: tampilkanAreaParkir(); break;
-                case 0: System.out.println("Terima kasih telah menggunakan SmartParking!"); break;
-                default: System.out.println("Menu tidak tersedia!");
-            }
-        } while (pilihan != 0);
+        try {
+            isiDataAwal();
+            parkiran.bukaParkiran();
+            int pilihan = -1;
+            do {
+                try {
+                    tampilkanMenu();
+                    pilihan = bacaInt("Pilih menu : ");
+                    switch (pilihan) {
+                        case 1: tambahMobil(); break;
+                        case 2: tambahMotor(); break;
+                        case 3: tambahTruk(); break;
+                        case 4: parkiran.lihatSemuaKendaraan(); break;
+                        case 5: transaksiKeluar(); break;
+                        case 6: demoOverloading(); break;
+                        case 7: layananTambahan(); break;
+                        case 8: tampilkanAreaParkir(); break;
+                        case 9: menuCariKendaraan(); break;
+                        case 10: menuMember(); break;
+                        case 11: parkiran.bukaParkiran(); break;
+                        case 0: System.out.println("Terima kasih telah menggunakan SmartParking!"); break;
+                        default: System.out.println("Menu tidak tersedia!");
+                    }
+                } catch (InputMismatchException e) {
+                    System.out.println("[ERROR] Terjadi Kesalahan: " + e.getMessage());
+                } catch (InputTidakValidException e) {
+                    System.out.println("[ERROR] Input tidak valid: " + e.getMessage());
+                } catch (KendaraanTidakDitemukanException e) {
+                    System.out.println("[ERROR] Pencarian gagal: " + e.getMessage());
+                } finally {
+                    if (pilihan != 0) {
+                        System.out.println("[FINALLY] Proses menu selesai, kembali ke menu utama.");
+                    }
+                }
+            } while (pilihan != 0);
+        } finally {
+            System.out.println("[FINALLY] Menutup Scanner untuk mencegah kebocoran memori.");
+            input.close();
+        }
     }
 
     static void tampilkanMenu() {
@@ -37,137 +58,90 @@ public class SmartParkingg {
         System.out.println("2. Parkir Motor");
         System.out.println("3. Parkir Truk");
         System.out.println("4. Tampilkan Semua Kendaraan");
-        System.out.println("5. Simulasi Kendaraan Keluar (Dynamic Binding)");
+        System.out.println("5. Transaksi Kendaraan Keluar (Association)");
         System.out.println("6. Demo Method Overloading hitungTarif()");
         System.out.println("7. Layanan Tambahan (Interface + instanceof)");
         System.out.println("8. Info Area Parkir (Abstract Method)");
+        System.out.println("9. Cari Kendaraan berdasarkan Plat (Custom Exception)");
+        System.out.println("10. Kelola Member Parkir (Aggregation)");
+        System.out.println("11. Info Zona Parkir (Composition)");
         System.out.println("0. Keluar");
         System.out.println("============================================");
     }
 
-    // 5 data awal: 2 Mobil, 2 Motor, 1 Truk
+    // Objek dibuat DI LUAR class Parkiran, lalu dimasukkan lewat method (Aggregation)
     static void isiDataAwal() {
-        tambahKendaraan(new ParkirMobil("B 1234 ABC", "Budi", 3, 4));
-        tambahKendaraan(new ParkirMotor("BE 5678 XY", "Siti", 2, 150));
-        tambahKendaraan(new ParkirTruk("BE 9012 TR", "Joko", 5, 8.0));
-        tambahKendaraan(new ParkirMobil("BE 3456 DE", "Rina", 1, 5));
-        tambahKendaraan(new ParkirMotor("BE 7890 GH", "Andi", 4, 125));
-    }
+        try {
+            parkiran.tambahKendaraan(new ParkirMobil("B 1234 ABC", "Budi", 3, 4));
+            parkiran.tambahKendaraan(new ParkirMotor("BE 5678 XY", "Siti", 2, 150));
+            parkiran.tambahKendaraan(new ParkirTruk("BE 9012 TR", "Joko", 5, 8.0));
+            parkiran.tambahKendaraan(new ParkirMobil("BE 3456 DE", "Rina", 1, 5));
+            parkiran.tambahKendaraan(new ParkirMotor("BE 7890 GH", "Andi", 4, 125));
 
-    // Parameter bertipe Superclass (upcasting)
-    static void tambahKendaraan(Kendaraan k) {
-        if (jumlahKendaraan < daftarKendaraan.length) {
-            daftarKendaraan[jumlahKendaraan++] = k;
-        } else {
-            System.out.println("Area parkir penuh!");
+            parkiran.tambahMember(new Member("B 1234 ABC", "Budi"));
+            parkiran.tambahMember(new Member("BE 5678 XY", "Siti"));
+            parkiran.tambahMember(new Member("BE 3456 DE", "Rina"));
+        } catch (InputTidakValidException e) {
+            System.out.println("[ERROR] Gagal mengisi data awal: " + e.getMessage());
         }
     }
 
-    static void tambahMobil() {
+    static void tambahMobil() throws InputTidakValidException {
         String plat = bacaString("Plat Nomor   : ");
         String pemilik = bacaString("Pemilik      : ");
         int jam = bacaInt("Lama Parkir (jam) : ");
         int pintu = bacaInt("Jumlah Pintu : ");
-        tambahKendaraan(new ParkirMobil(plat, pemilik, jam, pintu));
+        parkiran.tambahKendaraan(new ParkirMobil(plat, pemilik, jam, pintu));
         System.out.println("Mobil berhasil diparkir.");
     }
 
-    static void tambahMotor() {
+    static void tambahMotor() throws InputTidakValidException {
         String plat = bacaString("Plat Nomor   : ");
         String pemilik = bacaString("Pemilik      : ");
         int jam = bacaInt("Lama Parkir (jam) : ");
         int cc = bacaInt("Kapasitas (cc) : ");
-        tambahKendaraan(new ParkirMotor(plat, pemilik, jam, cc));
+        parkiran.tambahKendaraan(new ParkirMotor(plat, pemilik, jam, cc));
         System.out.println("Motor berhasil diparkir.");
     }
 
-    static void tambahTruk() {
+    static void tambahTruk() throws InputTidakValidException {
         String plat = bacaString("Plat Nomor   : ");
         String pemilik = bacaString("Pemilik      : ");
         int jam = bacaInt("Lama Parkir (jam) : ");
-        double ton = bacaInt("Tonase (ton) : ");
-        tambahKendaraan(new ParkirTruk(plat, pemilik, jam, ton));
+        double ton = bacaDouble("Tonase (ton) : ");
+        parkiran.tambahKendaraan(new ParkirTruk(plat, pemilik, jam, ton));
         System.out.println("Truk berhasil diparkir.");
     }
 
-    // Runtime Polymorphism: tampilkanInfo() dan hitungTarif() dipilih sesuai objek aslinya
-    static void tampilkanSemua() {
-        if (jumlahKendaraan == 0) {
+    // Pilih nomor valid dari daftar; mengembalikan null jika tidak valid / kosong
+    static Kendaraan pilihKendaraan(String pesan) {
+        if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
-            return;
+            return null;
         }
-        double total = 0;
-        System.out.println("\n=========== DAFTAR KENDARAAN PARKIR ===========");
-        for (int i = 0; i < jumlahKendaraan; i++) {
-            System.out.println("Kendaraan ke-" + (i + 1));
-            daftarKendaraan[i].tampilkanInfo();
-            total += daftarKendaraan[i].hitungTarif();
-        }
-        System.out.println("--------------------------------------------");
-        System.out.printf("Total Pendapatan Parkir : Rp%,.0f%n", total);
-    }
-
-    // Menu simulasi: memanggil method berparameter Superclass
-    static void simulasiKeluar() {
-        if (jumlahKendaraan == 0) {
-            System.out.println("Belum ada kendaraan yang parkir.");
-            return;
-        }
-        ringkasanDaftar();
-        int no = bacaInt("Pilih nomor kendaraan yang keluar : ");
-        if (no < 1 || no > jumlahKendaraan) {
+        parkiran.ringkasanDaftar();
+        int no = bacaInt(pesan);
+        if (no < 1 || no > parkiran.getJumlahKendaraan()) {
             System.out.println("Nomor tidak valid!");
-            return;
+            return null;
         }
-        String member = bacaString("Apakah member? (y/n) : ");
-        Kendaraan k = daftarKendaraan[no - 1];
-        if (member.equalsIgnoreCase("y")) {
-            prosesKeluar(k, true);
-        } else {
-            prosesKeluar(k);
-        }
+        return parkiran.getKendaraan(no - 1);
     }
 
-    static void ringkasanDaftar() {
-        System.out.println("\nNo  Jenis   Plat Nomor      Pemilik");
-        for (int i = 0; i < jumlahKendaraan; i++) {
-            Kendaraan k = daftarKendaraan[i];
-            System.out.printf("%-3d %-7s %-15s %s%n", (i + 1), k.getJenis(), k.getPlatNomor(), k.getPemilik());
-        }
-    }
-
-    // Parameter bertipe Superclass: menerima objek Subclass manapun (upcasting)
-    static void prosesKeluar(Kendaraan k) {
-        System.out.println("\n>>> PROSES KENDARAAN KELUAR <<<");
-        k.tampilkanInfo(); // dynamic binding
-        System.out.println("--------------------------------------------");
-        System.out.printf("Total Bayar    : Rp%,.0f%n", k.hitungTarif());
-    }
-
-    // Overloading method prosesKeluar (versi member)
-    static void prosesKeluar(Kendaraan k, boolean member) {
-        System.out.println("\n>>> PROSES KENDARAAN KELUAR (MEMBER) <<<");
-        k.tampilkanInfo(); // dynamic binding
-        System.out.println("--------------------------------------------");
-        System.out.printf("Tarif Normal   : Rp%,.0f%n", k.hitungTarif());
-        System.out.printf("Total Bayar    : Rp%,.0f (diskon member 10%%)%n",
-                k.hitungTarif(k.getLamaParkir(), member));
+    // ASSOCIATION: Kendaraan (objek utama) + Member (entitas pendukung) diteruskan ke TransaksiParkir
+    static void transaksiKeluar() throws InputTidakValidException {
+        Kendaraan k = pilihKendaraan("Pilih nomor kendaraan yang keluar : ");
+        if (k == null) return;
+        Member m = parkiran.cariMember(k.getPlatNomor()); // null jika bukan member
+        TransaksiParkir transaksi = new TransaksiParkir();
+        transaksi.prosesKeluar(k, m);
     }
 
     // Demo Method Overloading (Compile-Time Polymorphism)
     static void demoOverloading() {
-        if (jumlahKendaraan == 0) {
-            System.out.println("Belum ada kendaraan yang parkir.");
-            return;
-        }
-        ringkasanDaftar();
-        int no = bacaInt("Pilih nomor kendaraan : ");
-        if (no < 1 || no > jumlahKendaraan) {
-            System.out.println("Nomor tidak valid!");
-            return;
-        }
+        Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
+        if (k == null) return;
         int jam = bacaInt("Simulasi lama parkir (jam) : ");
-        Kendaraan k = daftarKendaraan[no - 1];
         System.out.println("\nKendaraan : " + k.getJenis() + " - " + k.getPlatNomor());
         System.out.printf("hitungTarif()              : Rp%,.0f%n", k.hitungTarif());
         System.out.printf("hitungTarif(%d)             : Rp%,.0f%n", jam, k.hitungTarif(jam));
@@ -177,31 +151,22 @@ public class SmartParkingg {
 
     // Memanggil abstract method infoAreaParkir() milik semua Subclass
     static void tampilkanAreaParkir() {
-        if (jumlahKendaraan == 0) {
+        if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
             return;
         }
         System.out.println("\n=========== INFO AREA PARKIR ===========");
-        for (int i = 0; i < jumlahKendaraan; i++) {
-            Kendaraan k = daftarKendaraan[i];
+        for (int i = 0; i < parkiran.getJumlahKendaraan(); i++) {
+            Kendaraan k = parkiran.getKendaraan(i);
             System.out.println((i + 1) + ". " + k.getJenis() + " - " + k.getPlatNomor());
-            k.infoAreaParkir(); 
+            k.infoAreaParkir();
         }
     }
 
     // Memanggil method interface dengan pengecekan instanceof terlebih dahulu
     static void layananTambahan() {
-        if (jumlahKendaraan == 0) {
-            System.out.println("Belum ada kendaraan yang parkir.");
-            return;
-        }
-        ringkasanDaftar();
-        int no = bacaInt("Pilih nomor kendaraan : ");
-        if (no < 1 || no > jumlahKendaraan) {
-            System.out.println("Nomor tidak valid!");
-            return;
-        }
-        Kendaraan k = daftarKendaraan[no - 1];
+        Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
+        if (k == null) return;
         System.out.println("\n>>> LAYANAN TAMBAHAN: " + k.getJenis() + " - " + k.getPlatNomor());
         k.infoAreaParkir();
 
@@ -220,24 +185,67 @@ public class SmartParkingg {
         }
     }
 
-    // Helper input
-    static int bacaInt(String pesan) {
-        while (true) {
-            System.out.print(pesan);
-            try {
-                return Integer.parseInt(input.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Input harus berupa angka!");
+    static void menuCariKendaraan() throws KendaraanTidakDitemukanException {
+        String plat = bacaString("Masukkan plat nomor yang dicari : ");
+        Kendaraan k = parkiran.cariKendaraan(plat);
+        System.out.println("\nKendaraan ditemukan!");
+        k.tampilkanInfo();
+    }
+
+    // Kelola Member: semua operasi didelegasikan ke class Parkiran
+    static void menuMember() throws InputTidakValidException {
+        System.out.println("\n----------- KELOLA MEMBER PARKIR -----------");
+        System.out.println("1. Tambah Member Baru");
+        System.out.println("2. Cari Member");
+        System.out.println("3. Tampilkan Semua Member");
+        int opsi = bacaInt("Pilih opsi : ");
+
+        if (opsi == 1) {
+            String plat = bacaString("Plat Nomor (Key) : ");
+            String nama = bacaString("Nama Member      : ");
+            if (plat.isEmpty() || nama.isEmpty()) {
+                throw new InputTidakValidException("Plat nomor dan nama member tidak boleh kosong!");
             }
+            parkiran.tambahMember(new Member(plat, nama));
+            System.out.println("Member berhasil ditambahkan.");
+        } else if (opsi == 2) {
+            String plat = bacaString("Plat Nomor yang dicari : ");
+            Member m = parkiran.cariMember(plat);
+            if (m != null) {
+                System.out.println("Member ditemukan -> " + m.getPlatNomor() + " : " + m.getNama());
+            } else {
+                System.out.println("Plat " + plat.toUpperCase() + " tidak terdaftar sebagai member.");
+            }
+        } else if (opsi == 3) {
+            parkiran.lihatSemuaMember();
+        } else {
+            System.out.println("Opsi tidak tersedia!");
+        }
+    }
+
+    // ===== Helper input =====
+    static int bacaInt(String pesan) {
+        System.out.print(pesan);
+        String s = input.nextLine().trim();
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            throw new InputMismatchException("Input harus berupa angka bulat! (Anda mengetik: \"" + s + "\")");
+        }
+    }
+
+    static double bacaDouble(String pesan) {
+        System.out.print(pesan);
+        String s = input.nextLine().trim().replace(',', '.');
+        try {
+            return Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            throw new InputMismatchException("Input harus berupa angka! (Anda mengetik: \"" + s + "\")");
         }
     }
 
     static String bacaString(String pesan) {
-        String s;
-        do {
-            System.out.print(pesan);
-            s = input.nextLine().trim();
-        } while (s.isEmpty());
-        return s;
+        System.out.print(pesan);
+        return input.nextLine().trim();
     }
 }

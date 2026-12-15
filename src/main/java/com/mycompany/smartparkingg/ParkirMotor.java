@@ -3,8 +3,12 @@ package com.mycompany.smartparkingg;
 public class ParkirMotor extends Kendaraan implements DapatDicuci {
     private int kapasitasCC;
 
-    public ParkirMotor(String platNomor, String pemilik, int lamaParkir, int kapasitasCC) {
+    public ParkirMotor(String platNomor, String pemilik, int lamaParkir, int kapasitasCC)
+            throws InputTidakValidException {
         super(platNomor, pemilik, lamaParkir);
+        if (kapasitasCC < 50) {
+            throw new InputTidakValidException("Kapasitas mesin motor minimal 50 cc!");
+        }
         this.kapasitasCC = kapasitasCC;
     }
 

@@ -11,7 +11,7 @@ public class SmartParkingg {
     public static void main(String[] args) {
         try {
             TransaksiParkir.muatCounterDariLog();
-          
+            
             if (!parkiran.muatDataDariFile()) {
                 isiDataAwal();
             }
@@ -37,7 +37,7 @@ public class SmartParkingg {
                         case 13: parkiran.muatDataDariFile(); break;
                         case 14: parkiran.bacaLogTransaksi(); break;
                         case 0:
-                            parkiran.simpanDataKeFile(); // simpan otomatis sebelum keluar
+                            parkiran.simpanDataKeFile(); 
                             System.out.println("Terima kasih telah menggunakan SmartParking!");
                             break;
                         default: System.out.println("Menu tidak tersedia!");
@@ -82,20 +82,9 @@ public class SmartParkingg {
         System.out.println("============================================");
     }
 
+    // Data awal kini diisi lewat method milik class Parkiran
     static void isiDataAwal() {
-        try {
-            parkiran.tambahKendaraan(new ParkirMobil("B 1234 ABC", "Budi", 3, 4));
-            parkiran.tambahKendaraan(new ParkirMotor("BE 5678 XY", "Siti", 2, 150));
-            parkiran.tambahKendaraan(new ParkirTruk("BE 9012 TR", "Joko", 5, 8.0));
-            parkiran.tambahKendaraan(new ParkirMobil("BE 3456 DE", "Rina", 1, 5));
-            parkiran.tambahKendaraan(new ParkirMotor("BE 7890 GH", "Andi", 4, 125));
-
-            parkiran.tambahMember(new Member("B 1234 ABC", "Budi"));
-            parkiran.tambahMember(new Member("BE 5678 XY", "Siti"));
-            parkiran.tambahMember(new Member("BE 3456 DE", "Rina"));
-        } catch (InputTidakValidException e) {
-            System.out.println("[ERROR] Gagal mengisi data awal: " + e.getMessage());
-        }
+        parkiran.isiDataAwal();
     }
 
     static void tambahMobil() throws InputTidakValidException {
@@ -125,6 +114,7 @@ public class SmartParkingg {
         System.out.println("Truk berhasil diparkir.");
     }
 
+    // Pilih nomor valid dari daftar; mengembalikan null jika tidak valid / kosong
     static Kendaraan pilihKendaraan(String pesan) {
         if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
@@ -139,6 +129,7 @@ public class SmartParkingg {
         return parkiran.getKendaraan(no - 1);
     }
 
+    // ASSOCIATION: Kendaraan (objek utama) + Member (entitas pendukung) diteruskan ke TransaksiParkir
     static void transaksiKeluar() throws InputTidakValidException {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan yang keluar : ");
         if (k == null) return;
@@ -147,6 +138,7 @@ public class SmartParkingg {
         transaksi.prosesKeluar(k, m);
     }
 
+    // Demo Method Overloading (Compile-Time Polymorphism)
     static void demoOverloading() {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
         if (k == null) return;
@@ -158,6 +150,7 @@ public class SmartParkingg {
         System.out.printf("hitungTarif(%d, true)       : Rp%,.0f (member)%n", jam, k.hitungTarif(jam, true));
     }
 
+    // Memanggil abstract method infoAreaParkir() milik semua Subclass
     static void tampilkanAreaParkir() {
         if (parkiran.getJumlahKendaraan() == 0) {
             System.out.println("Belum ada kendaraan yang parkir.");
@@ -171,6 +164,7 @@ public class SmartParkingg {
         }
     }
 
+    // Memanggil method interface dengan pengecekan instanceof terlebih dahulu
     static void layananTambahan() {
         Kendaraan k = pilihKendaraan("Pilih nomor kendaraan : ");
         if (k == null) return;
@@ -199,6 +193,7 @@ public class SmartParkingg {
         k.tampilkanInfo();
     }
 
+    // Kelola Member: semua operasi didelegasikan ke class Parkiran
     static void menuMember() throws InputTidakValidException {
         System.out.println("\n----------- KELOLA MEMBER PARKIR -----------");
         System.out.println("1. Tambah Member Baru");
@@ -229,7 +224,7 @@ public class SmartParkingg {
         }
     }
 
- 
+    // ===== Helper input =====
     static int bacaInt(String pesan) {
         System.out.print(pesan);
         String s = input.nextLine().trim();

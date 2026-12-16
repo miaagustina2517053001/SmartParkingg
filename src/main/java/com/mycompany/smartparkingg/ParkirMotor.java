@@ -19,10 +19,16 @@ public class ParkirMotor extends Kendaraan implements DapatDicuci {
         return "Motor";
     }
 
+    // Jam pertama Rp2.000, jam berikutnya Rp1.000/jam
     @Override
     public double hitungTarif(int jam) {
         int j = normalisasiJam(jam);
         return 2000 + (j - 1) * 1000;
+    }
+
+    @Override
+    public String getInfoTeks() {
+        return super.getInfoTeks() + " | " + kapasitasCC + " cc";
     }
 
     @Override

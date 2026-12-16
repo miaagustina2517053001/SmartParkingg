@@ -19,10 +19,16 @@ public class ParkirMobil extends Kendaraan implements DapatDicuci, DapatDiperiks
         return "Mobil";
     }
 
+    // Jam pertama Rp5.000, jam berikutnya Rp3.000/jam
     @Override
     public double hitungTarif(int jam) {
         int j = normalisasiJam(jam);
         return 5000 + (j - 1) * 3000;
+    }
+
+    @Override
+    public String getInfoTeks() {
+        return super.getInfoTeks() + " | " + jumlahPintu + " pintu";
     }
 
     @Override

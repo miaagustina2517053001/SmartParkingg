@@ -246,8 +246,9 @@ public class Parkiran {
         StringBuilder sb = new StringBuilder("Jumlah member: " + dataMember.size() + "\n");
         int no = 1;
         for (String plat : dataMember.keySet()) {
+            Member m = dataMember.get(plat);
             sb.append(no++).append(". ").append(plat).append(" : ")
-              .append(dataMember.get(plat).getNama()).append("\n");
+              .append(m.getNama()).append(" | ").append(m.getEmail()).append("\n");
         }
         return sb.toString();
     }
@@ -275,6 +276,49 @@ public class Parkiran {
         } catch (FileNotFoundException e) {
             return "Belum ada log transaksi (file " + TransaksiParkir.FILE_LOG + " belum dibuat).";
         }
+    }
+
+    // ===== Tambahan Pertemuan 14: helper validasi, hapus, dan daftar untuk GUI =====
+    // Validasi aturan bisnis: cek duplikasi plat
+    public boolean platSudahAda(String plat) {
+        for (Kendaraan k : daftarKendaraan) {
+            if (k.getPlatNomor().equalsIgnoreCase(plat.trim())) return true;
+        }
+        return false;
+    }
+
+    public int getKapasitas(String jenis) {
+        if ("Mobil".equals(jenis)) return zonaA.getKapasitas();
+        if ("Motor".equals(jenis)) return zonaB.getKapasitas();
+        return zonaC.getKapasitas();
+    }
+
+    public int getJumlahTerisi(String jenis) {
+        return hitungTerisi(jenis);
+    }
+
+    // Validasi aturan bisnis: zona penuh
+    public boolean zonaPenuh(String jenis) {
+        return hitungTerisi(jenis) >= getKapasitas(jenis);
+    }
+
+    public boolean hapusKendaraan(Kendaraan k) {
+        return daftarKendaraan.remove(k);
+    }
+
+    // Daftar kendaraan (difilter kata kunci) untuk ListView
+    public ArrayList<Kendaraan> cariKendaraanList(String kataKunci) {
+        String kunci = (kataKunci == null) ? "" : kataKunci.trim().toLowerCase();
+        ArrayList<Kendaraan> hasil = new ArrayList<>();
+        for (Kendaraan k : daftarKendaraan) {
+            if (kunci.isEmpty()
+                    || k.getJenis().toLowerCase().contains(kunci)
+                    || k.getPlatNomor().toLowerCase().contains(kunci)
+                    || k.getPemilik().toLowerCase().contains(kunci)) {
+                hasil.add(k);
+            }
+        }
+        return hasil;
     }
 
     public String getNama() { return nama; }
